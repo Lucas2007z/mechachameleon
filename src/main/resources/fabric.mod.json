@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "mechachameleon",
+  "version": "${version}",
+  "name": "MechaChameleon",
+  "description": "Client and server multiplayer minigame framework with lobby, teams, timers, seekers, infected mode and a chameleon paint GUI.",
+  "authors": [
+    "lucas"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "nl.mecha_chameleon.mechachameleon.MechaChameleonMod"
+    ],
+    "client": [
+      "nl.mecha_chameleon.mechachameleon.client.MechaChameleonClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.2",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
