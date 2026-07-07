@@ -67,13 +67,13 @@ public final class GameManager {
     }
 
     public void setLobby(ServerPlayerEntity player) {
-        lobbyWorld = player.getServerWorld();
+        lobbyWorld = player.getEntityWorld();
         lobbyPos = player.getBlockPos();
         broadcast(player.getServer(), Text.literal("Lobby ingesteld op je huidige positie.").formatted(Formatting.AQUA));
     }
 
     public void addMap(String name, ServerPlayerEntity player) {
-        maps.put(name.toLowerCase(), new GameMap(name, player.getServerWorld().getRegistryKey(), player.getBlockPos()));
+        maps.put(name.toLowerCase(), new GameMap(name, player.getEntityWorld().getRegistryKey(), player.getBlockPos()));
         if (selectedMapName == null) {
             selectedMapName = name.toLowerCase();
         }
@@ -115,7 +115,7 @@ public final class GameManager {
         customColors.remove(player.getUuid());
         player.sendMessage(Text.literal("Chameleon kleur: " + color.id()).formatted(color.formatting()), false);
         showColorBurst(player, color, 35);
-        player.getServerWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8F, 1.4F);
+        player.getEntityWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8F, 1.4F);
     }
 
     public void setCustomColor(ServerPlayerEntity player, int red, int green, int blue) {
@@ -123,7 +123,7 @@ public final class GameManager {
         customColors.put(player.getUuid(), color);
         player.sendMessage(Text.literal("Chameleon RGB: " + red + ", " + green + ", " + blue).formatted(Formatting.LIGHT_PURPLE), false);
         showColorBurst(player, color, 35);
-        player.getServerWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8F, 1.4F);
+        player.getEntityWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8F, 1.4F);
     }
 
     public void resetSkin(ServerPlayerEntity player) {
@@ -136,13 +136,13 @@ public final class GameManager {
     public void playPose(ServerPlayerEntity player, int pose) {
         ChameleonColor color = playerColors.getOrDefault(player.getUuid(), ChameleonColor.LIME);
         showColorBurst(player, customColors.getOrDefault(player.getUuid(), new Vector3f(color.red(), color.green(), color.blue())), 25 + pose * 3);
-        player.getServerWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_PLING, SoundCategory.PLAYERS, 0.8F, 0.8F + pose * 0.1F);
+        player.getEntityWorld().playSound(null, player.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_PLING, SoundCategory.PLAYERS, 0.8F, 0.8F + pose * 0.1F);
         player.sendMessage(Text.literal("Pose " + pose).formatted(Formatting.AQUA), true);
     }
 
     public void clearPose(ServerPlayerEntity player) {
         player.sendMessage(Text.literal("Pose cleared.").formatted(Formatting.GRAY), true);
-        player.getServerWorld().playSound(null, player.getBlockPos(), SoundEvents.UI_BUTTON_CLICK, SoundCategory.PLAYERS, 0.6F, 1.0F);
+        player.getEntityWorld().playSound(null, player.getBlockPos(), SoundEvents.UI_BUTTON_CLICK, SoundCategory.PLAYERS, 0.6F, 1.0F);
     }
 
     public void setFlying(ServerPlayerEntity player, boolean enabled) {
@@ -167,7 +167,7 @@ public final class GameManager {
     }
 
     public void launchFirework(ServerPlayerEntity player) {
-        ServerWorld world = player.getServerWorld();
+        ServerWorld world = player.getEntityWorld();
         Vec3d pos = player.getPos().add(0.0D, 1.0D, 0.0D);
         world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, SoundCategory.PLAYERS, 1.0F, 1.0F);
         world.spawnParticles(ParticleTypes.FIREWORK, pos.x, pos.y, pos.z, 30, 0.4D, 0.8D, 0.4D, 0.08D);
@@ -176,7 +176,7 @@ public final class GameManager {
     public void taunt(ServerPlayerEntity player) {
         ChameleonColor color = playerColors.getOrDefault(player.getUuid(), ChameleonColor.LIME);
         showColorBurst(player, color, 60);
-        player.getServerWorld().playSound(null, player.getBlockPos(), SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 1.0F, 1.6F);
+        player.getEntityWorld().playSound(null, player.getBlockPos(), SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 1.0F, 1.6F);
         broadcast(player.getServer(), Text.literal(player.getName().getString() + " taunt!").formatted(color.formatting()));
     }
 
@@ -193,7 +193,7 @@ public final class GameManager {
         int index = Math.abs(spectator.getUuid().hashCode() + spectator.age) % targets.size();
         ServerPlayerEntity target = targets.get(index);
         spectator.changeGameMode(GameMode.SPECTATOR);
-        spectator.teleport(target.getServerWorld(), target.getX(), target.getY(), target.getZ(), target.getYaw(), target.getPitch());
+        spectator.teleport(target.getEntityWorld(), target.getX(), target.getY(), target.getZ(), target.getYaw(), target.getPitch());
         spectator.sendMessage(Text.literal("Spectating: " + target.getName().getString()).formatted(Formatting.AQUA), true);
         return true;
     }
@@ -218,8 +218,8 @@ public final class GameManager {
             }
         }
 
-        drawSwordTrail(shooter.getServerWorld(), start, end);
-        shooter.getServerWorld().playSound(null, shooter.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 1.0F, 1.2F);
+        drawSwordTrail(shooter.getEntityWorld(), start, end);
+        shooter.getEntityWorld().playSound(null, shooter.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 1.0F, 1.2F);
 
         if (target == null) {
             shooter.sendMessage(Text.literal("Sword shot miste.").formatted(Formatting.GRAY), true);
@@ -461,13 +461,13 @@ public final class GameManager {
     private void showColorBurst(ServerPlayerEntity player, Vector3f color, int count) {
         DustParticleEffect dust = new DustParticleEffect(color, 1.35F);
         Vec3d pos = player.getPos().add(0.0D, 1.0D, 0.0D);
-        player.getServerWorld().spawnParticles(dust, pos.x, pos.y, pos.z, count, 0.45D, 0.75D, 0.45D, 0.02D);
+        player.getEntityWorld().spawnParticles(dust, pos.x, pos.y, pos.z, count, 0.45D, 0.75D, 0.45D, 0.02D);
     }
 
     private void playRoundEnd(MinecraftServer server, GameTeam winner) {
         SoundEvent sound = winner == GameTeam.HIDER ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.ENTITY_WITHER_SPAWN;
         for (ServerPlayerEntity player : joinedOnlinePlayers(server)) {
-            player.getServerWorld().playSound(null, player.getBlockPos(), sound, SoundCategory.PLAYERS, 0.8F, 1.0F);
+            player.getEntityWorld().playSound(null, player.getBlockPos(), sound, SoundCategory.PLAYERS, 0.8F, 1.0F);
             launchFirework(player);
         }
     }
